@@ -1,0 +1,63 @@
+name: Render episode
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Folder under episodes/ (e.g. 02-count-to-5)"
+        required: true
+  push:
+    branches: [main]
+    paths: ["episodes/**"]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Pick episode
+        run: |
+          EP="${{ github.event.inputs.episode }}"
+          if [ -z "$EP" ]; then EP=$(git diff --name-only HEAD~1 HEAD -- episodes | cut -d/ -f2 | sort -u | tail -1); fi
+          echo "EP=$EP" >> $GITHUB_ENV
+      - name: System packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2-dev pkg-config fontconfig
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Python packages
+        run: pip install -q kokoro-onnx soundfile pycairo numpy pillow
+      - name: Models and font
+        run: |
+          mkdir -p models ~/.fonts
+          curl -sSL -o models/kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+          curl -sSL -o models/voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          curl -sSL -o ~/.fonts/Fredoka.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth,wght%5D.ttf"
+          fc-cache -f
+      - name: Render
+        run: |
+          W=$RUNNER_TEMP/work; mkdir -p $W/out
+          cp render/*.py episodes/$EP/episode.py $W/
+          cd $W
+          MATT_MODELS=$GITHUB_WORKSPACE/models python voice.py
+          python mix.py
+          NS=$(python -c "from timeline import SCENES; print(len(SCENES))")
+          seq 0 $((NS-1)) | xargs -P 4 -I{} python engine.py {}
+          cd out
+          for i in $(seq 1 $NS); do echo "file 'scene$i.mp4'"; done > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video.mp4
+          FILE=$(python -c "import json;print(json.load(open('$GITHUB_WORKSPACE/episodes/$EP/meta.json'))['file'])")
+          ffmpeg -y -loglevel error -i video.mp4 -i ../mix.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "$FILE"
+          ffprobe -v error -show_entries stream=width,height,duration -of compact "$FILE"
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$FILE")
+          for k in 1 2 3 4 5 6; do ffmpeg -loglevel error -y -ss $(python -c "print($D*($k-0.5)/6)") -i "$FILE" -frames:v 1 -vf scale=270:480 c$k.png; done
+          ffmpeg -loglevel error -y -i c1.png -i c2.png -i c3.png -i c4.png -i c5.png -i c6.png -filter_complex hstack=inputs=6 preview.jpg
+          echo "OUTFILE=$W/out/$FILE" >> $GITHUB_ENV
+          echo "PREVIEW=$W/out/preview.jpg" >> $GITHUB_ENV
+      - name: Publish release file
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          TAG="ep-$EP"
+          gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "$OUTFILE" "$PREVIEW" --title "$EP" --notes "Rendered by GitHub Actions"
