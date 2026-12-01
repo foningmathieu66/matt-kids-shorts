@@ -9,56 +9,56 @@ N, M = "af_heart", "am_michael"   # narrator, Matt
 LINES = [
     (1, N, "Hello, friends! This is Matt."),
     (1, M, "Hi there! Today, let's learn three shapes:|circle,|square,|and triangle!"),
-    (1, N, "Bunny is here to learn with us, too."),
-    (2, N, "Our first shape is a circle.|A circle goes round and round."),
-    (2, N, "A circle has no corners. It can roll!"),
-    (2, N, "Here are two shapes.|Can you point to the circle?"),
-    (3, N, "Let's see.|Yes! You found the circle!"),
-    (3, M, "Round and round! I love circles!"),
-    (3, N, "A ball is a circle,|and a cookie is a circle, too. Yum!"),
-    (4, N, "Our next shape is a square."),
-    (4, N, "A square has four sides.|One,|two,|three,|four!"),
-    (4, N, "A square has corners, too.|Can you count the corners with Matt?"),
-    (5, M, "Ready?|One,|two,|three,|four corners!"),
-    (5, N, "Great counting!"),
-    (5, N, "A window is a square,|and a gift box is a square, too."),
-    (6, N, "Our third shape is a triangle."),
-    (6, N, "A triangle has three sides.|One,|two,|three!"),
-    (6, N, "It looks like a little mountain.|Can you say triangle with Matt?"),
-    (7, M, "One, two, three.|Triangle!"),
-    (7, N, "Great job! You said triangle!"),
-    (7, N, "A pizza slice is a triangle,|and a party hat is, too!"),
-    (7, M, "Triangles are fun!"),
-    (8, N, "Let's play a matching game!|Circle,|square,|and triangle."),
-    (8, N, "Where does the ball go?|In the circle!"),
-    (9, N, "Where does the gift box go?|In the square!"),
-    (9, N, "And the pizza slice?|In the triangle!"),
-    (9, M, "We did it! Every shape has a home."),
-    (10, N, "Now let's build a little house with shapes!"),
-    (10, N, "A square for the house,|a triangle for the roof,|and a circle for the window!"),
-    (10, M, "Look! We made a house!"),
-    (11, N, "Let's remember!|Circle,|square,|and triangle!"),
-    (11, N, "Shapes are all around us. What shapes can you find today?"),
-    (11, M, "Circle, square, triangle! I know my shapes!"),
-    (12, N, "Thank you for learning shapes with Matt and Bunny!"),
-    (12, M, "Keep learning, and remember to be kind! See you next time!"),
+    (2, N, "Our first shape is a circle. It is round, with no corners at all."),
+    (2, N, "Let's draw a circle in the air.|Round,|and round,|and round!"),
+    (3, N, "A ball is a circle,|a cookie is a circle,|and a clock is a circle, too!"),
+    (3, N, "Here are three shapes.|Can you point to the circle?"),
+    (4, N, "Yes! That is the circle!"),
+    (4, N, "Our next shape is a square. It has four sides.|One,|two,|three,|four!"),
+    (5, N, "A window,|a present,|and a toy block are squares!"),
+    (5, M, "Squares have four straight sides."),
+    (5, N, "Can you count the sides of the square with Matt?"),
+    (6, M, "One,|two,|three,|four!"),
+    (6, N, "Four sides! Wonderful counting!"),
+    (6, N, "Our third shape is a triangle. It has three sides.|One,|two,|three!"),
+    (7, N, "A triangle has three pointy corners.|One,|two,|three!"),
+    (7, N, "A slice of pizza,|a party hat,|and a sailboat sail!"),
+    (7, N, "Can you say triangle with Matt?"),
+    (8, M, "Triangle!"),
+    (8, N, "Great job! You said triangle!"),
+    (8, M, "Three sides and three corners!"),
+    (9, N, "Let's play a shape game! This box has three holes:|a circle,|a square,|and a triangle."),
+    (9, N, "Where does the circle go?|In the round hole!"),
+    (10, N, "Where does the square go?|In the square hole!"),
+    (10, N, "And the triangle?|In the triangle hole!"),
+    (10, M, "We did it! Every shape fits!"),
+    (11, N, "Look! Let's build a little house with shapes."),
+    (11, N, "A square for the house,|a triangle for the roof,|and a circle for the window!"),
+    (11, M, "What a happy little house!"),
+    (12, N, "Let's remember!|Circle,|square,|and triangle!"),
+    (12, N, "What shapes can you find today?"),
+    (12, M, "Circle, square, triangle! I know my shapes!"),
+    (13, N, "Thank you for learning shapes with Matt and Bunny!"),
+    (13, M, "Keep learning, and remember to be kind! See you next time!"),
 ]
 
-ORG, ORG_T = "#F08A3C", "#D9702A"     # circle
-BLU = "#3D8BD9"                        # square
-GRN, GRN_T = "#5CBF6A", "#3E9E4C"     # triangle
+CIR, SQU, TRI = "#EF6F6C", "#4A90D9", "#F5B82E"
+TRI_T = "#D99A00"   # darker yellow for text on white
 TEAL = "#2BA597"
-GOLD = "#FFD45A"
-WOOD, WOOD_D = "#C98B55", "#A86F42"
+BADGE_T = "#3A3348"
 
 def marks(sc, li):
     l = sc["lines"][li]
     return [l["start"] + m for m in l["marks"]]
 
+def lend(sc, li):
+    l = sc["lines"][li]; return l["start"] + l["dur"]
+
 def kfrom(t, t0, d=0.45):
     return ease_out((t - t0) / d) if t >= t0 else 0.0
 
 def pop(ctx, x, y, k, s, draw, alpha=1.0):
+    """Draw `draw(ctx)` centred at x, y with a gentle grow-in."""
     if k <= 0 or alpha <= 0: return
     sc = s * (0.55 + 0.45 * ease_out(k))
     ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc)
@@ -66,6 +66,7 @@ def pop(ctx, x, y, k, s, draw, alpha=1.0):
     ctx.paint_with_alpha(min(1, k * 1.6) * alpha); ctx.restore()
 
 def pulse(t, a, b):
+    """Soft breathing scale while waiting for children to answer."""
     if a <= t < b:
         return 1 + 0.08 * math.sin(2 * pi * 1.0 * (t - a)) * ramp(t, a, a + 0.3)
     return 1.0
@@ -86,7 +87,7 @@ def sparkles(ctx, T, t0, cx, cy, spread=150, n=6, life=2.4):
         a = i * 2 * pi / n + 0.3
         x = cx + math.cos(a) * spread * (0.6 + 0.5 * p); y = cy + math.sin(a) * spread * (0.6 + 0.5 * p) - p * 40
         star(ctx, x, y, 16 + (i % 2) * 6, T + i)
-        ctx.set_source_rgba(*hexc((GOLD, "#FFB3C6", "#9FD8FF")[i % 3], 0.9 * math.sin(p * pi))); ctx.fill()
+        ctx.set_source_rgba(*hexc(("#FFD45A", "#FFB3C6", "#9FD8FF")[i % 3], 0.9 * math.sin(p * pi))); ctx.fill()
 
 def hop_at(t, t0, amp=18, dur=1.6):
     if t < t0 or t > t0 + dur: return 0.0
@@ -97,374 +98,444 @@ def matt_wave(ctx, sc, t, T, x, s, a, b):
     matt(ctx, x, GROUND, s, T, right=0.25 + (wave_angle(T) - 0.25) * on, mouth=mouth_at(sc, t))
 
 # ---------------- shapes (drawn around the origin) ----------------
-def tri_pts(r):
-    return [(-r * 1.15, r * 0.8), (0, -r * 1.1), (r * 1.15, r * 0.8)]   # bottom-left, apex, bottom-right
-def sq_pts(r):
-    return [(-r, -r), (r, -r), (r, r), (-r, r)]
+def shine(ctx, x, y, rx, ry):
+    ellipse(ctx, x, y, rx, ry, 0.5); ctx.set_source_rgba(1, 1, 1, 0.4); ctx.fill()
 
-def shape_path(ctx, kind, r):
-    if kind == "c":
-        ctx.new_path(); ctx.arc(0, 0, r, 0, 2 * pi)
-    elif kind == "s":
-        rrect(ctx, -r, -r, 2 * r, 2 * r, r * 0.1)
-    else:
-        p = tri_pts(r); ctx.new_path(); ctx.move_to(*p[0])
-        for q in p[1:]: ctx.line_to(*q)
-        ctx.close_path()
+def square_pts(a):
+    return [(-a, -a), (a, -a), (a, a), (-a, a)]          # sides: top, right, bottom, left
 
-SHAPE_COL = {"c": ORG, "s": BLU, "t": GRN}
-def shape(ctx, kind, r, col=None, lw=6):
-    shape_path(ctx, kind, r); fs(ctx, col or SHAPE_COL[kind], lw=lw)
-    hx, hy = {"c": (-0.4, -0.42), "s": (-0.55, -0.55), "t": (-0.28, 0.12)}[kind]
-    ellipse(ctx, r * hx, r * hy, r * 0.11, r * 0.2, 0.55); ctx.set_source_rgba(1, 1, 1, 0.4); ctx.fill()
+def tri_pts(s):
+    return [(-s * 1.05, s * 0.78), (0, -s * 1.0), (s * 1.05, s * 0.78)]   # sides: left, right, bottom
 
-def edges(kind, r):
-    p = sq_pts(r) if kind == "s" else tri_pts(r)
-    return [(p[i], p[(i + 1) % len(p)]) for i in range(len(p))]
-
-def centroid(kind, r):
-    return (0, 0) if kind == "s" else (0, r * 0.5 / 3)
-
-def side_line(ctx, p0, p1, k, alpha=1.0):
-    if k <= 0 or alpha <= 0: return
-    k = min(1, k)
-    ex, ey = p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k
-    ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.new_path(); ctx.move_to(*p0); ctx.line_to(ex, ey)
-    ctx.set_source_rgba(*hexc(GOLD, alpha)); ctx.set_line_width(20); ctx.stroke()
-
-def badge(ctx, x, y, label, k, col, alpha=1.0, r=38):
-    if k <= 0 or alpha <= 0: return
-    def d(c):
-        c.new_path(); c.arc(0, 0, r, 0, 2 * pi); c.set_source_rgba(1, 1, 1, 0.97); c.fill_preserve()
-        c.set_source_rgba(*hexc(col)); c.set_line_width(6); c.stroke()
-        text(c, label, 0, r * 0.47, r * 1.3, col)
-    pop(ctx, x, y, k, 1.0, d, alpha)
-
-def outward(kind, r, px, py, dist):
-    cx, cy = centroid(kind, r); dx, dy = px - cx, py - cy; n = math.hypot(dx, dy) or 1
-    return px + dx / n * dist, py + dy / n * dist
-
-# ---------------- props ----------------
-def ball_d(rot=0.0):
-    def d(c):
-        c.new_path(); ball(c, 0, 0, 55, pi * 0.5 + rot)
+def circ(col, r):
+    def d(ctx):
+        ctx.new_path(); ctx.arc(0, 0, r, 0, 2 * pi); fs(ctx, col, lw=6)
+        shine(ctx, -r * 0.38, -r * 0.42, r * 0.16, r * 0.26)
     return d
 
-def cookie(ctx, r=60):
-    ctx.new_path(); ctx.arc(0, 0, r, 0, 2 * pi); fs(ctx, "#E3B071", "#A8743F")
-    ctx.new_path(); ctx.arc(0, 0, r * 0.82, 0, 2 * pi); ctx.set_source_rgba(*hexc("#EDC48A", 0.6)); ctx.fill()
-    for x, y in ((-0.35, -0.3), (0.3, -0.38), (0.05, 0.05), (-0.42, 0.28), (0.38, 0.25), (0.0, 0.5)):
-        ellipse(ctx, x * r, y * r, r * 0.1, r * 0.08, x); ctx.set_source_rgba(*hexc("#6B4A3A")); ctx.fill()
+def sq(col, a):
+    def d(ctx):
+        rrect(ctx, -a, -a, 2 * a, 2 * a, max(8, a * 0.08)); fs(ctx, col, lw=6)
+        shine(ctx, -a * 0.6, -a * 0.6, a * 0.14, a * 0.24)
+    return d
 
-def window(ctx, r=70):
-    rrect(ctx, -r, -r, 2 * r, 2 * r, 10); fs(ctx, "#FFFFFF", "#8A7F78")
-    rrect(ctx, -r * 0.8, -r * 0.8, r * 1.6, r * 1.6, 6); ctx.set_source_rgba(*hexc("#BFE6FF")); ctx.fill()
-    ctx.set_source_rgba(1, 1, 1, 1); ctx.set_line_width(r * 0.13)
-    ctx.new_path(); ctx.move_to(0, -r * 0.8); ctx.line_to(0, r * 0.8); ctx.stroke()
-    ctx.new_path(); ctx.move_to(-r * 0.8, 0); ctx.line_to(r * 0.8, 0); ctx.stroke()
-    ellipse(ctx, -r * 0.45, -r * 0.5, r * 0.1, r * 0.2, 0.6); ctx.set_source_rgba(1, 1, 1, 0.7); ctx.fill()
+def poly(ctx, pts):
+    ctx.new_path()
+    for p in pts: ctx.line_to(*p)
+    ctx.close_path()
 
-def gift(ctx, r=60):
-    rrect(ctx, -r, -r, 2 * r, 2 * r, r * 0.1); fs(ctx, "#B57EDC")
-    ctx.rectangle(-r * 0.15, -r, r * 0.3, 2 * r); ctx.set_source_rgba(*hexc(GOLD)); ctx.fill()
-    ctx.rectangle(-r, -r * 0.15, 2 * r, r * 0.3); ctx.fill()
-    for sx in (-1, 1):
-        ellipse(ctx, sx * r * 0.32, -r * 1.12, r * 0.32, r * 0.18, sx * 0.4); fs(ctx, GOLD, lw=4)
-    ctx.new_path(); ctx.arc(0, -r * 1.05, r * 0.13, 0, 2 * pi); fs(ctx, "#F2B21E", lw=4)
+def tri(col, s):
+    def d(ctx):
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        poly(ctx, tri_pts(s)); fs(ctx, col, lw=6)
+        shine(ctx, -s * 0.25, s * 0.05, s * 0.1, s * 0.2)
+    return d
 
-def pizza(ctx, r=60):
-    p = tri_pts(r)
-    ctx.new_path(); ctx.move_to(*p[0]); ctx.line_to(*p[1]); ctx.line_to(*p[2]); ctx.close_path(); fs(ctx, "#FFD36A", "#C98A00")
-    ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.new_path(); ctx.move_to(p[0][0] + 4, p[0][1]); ctx.line_to(p[2][0] - 4, p[2][1])
-    ctx.set_source_rgba(*hexc("#D89A55")); ctx.set_line_width(r * 0.3); ctx.stroke()
-    for x, y in ((0, -0.2), (-0.4, 0.38), (0.4, 0.38)):
-        ctx.new_path(); ctx.arc(x * r, y * r, r * 0.17, 0, 2 * pi); ctx.set_source_rgba(*hexc("#D9534F")); ctx.fill()
+def shape(kind, col=None, size=None):
+    if kind == "c": return circ(col or CIR, size or 90)
+    if kind == "s": return sq(col or SQU, size or 80)
+    return tri(col or TRI, size or 95)
 
-def party_hat(ctx, r=70):
-    p = tri_pts(r)
-    def path():
-        ctx.new_path(); ctx.move_to(*p[0]); ctx.line_to(*p[1]); ctx.line_to(*p[2]); ctx.close_path()
-    path(); fs(ctx, "#FF8FB1")
-    ctx.save(); path(); ctx.clip()
-    ctx.set_source_rgba(1, 1, 1, 0.55); ctx.set_line_width(r * 0.16)
-    for i in range(-3, 4):
-        ctx.new_path(); ctx.move_to(i * r * 0.55 - r, r); ctx.line_to(i * r * 0.55 + r, -r * 1.2); ctx.stroke()
-    ctx.restore()
-    ctx.new_path(); ctx.arc(0, p[1][1], r * 0.2, 0, 2 * pi); fs(ctx, GOLD, lw=4)
+def badge(ctx, x, y, n, col, k):
+    if k <= 0: return
+    ctx.save(); ctx.translate(x, y); s = 0.6 + 0.4 * ease_out(k); ctx.scale(s, s)
+    ctx.push_group()
+    ctx.new_path(); ctx.arc(0, 0, 36, 0, 2 * pi); ctx.set_source_rgba(1, 1, 1, 0.97); ctx.fill_preserve()
+    ctx.set_source_rgba(*hexc(col)); ctx.set_line_width(6); ctx.stroke()
+    text(ctx, str(n), 0, 17, 46, BADGE_T)
+    ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, k * 1.6)); ctx.restore()
 
-def table(ctx, top):
-    for lx in (320, 734):
-        rrect(ctx, lx, top + 20, 26, GROUND - top - 20, 8); fs(ctx, WOOD_D)
-    rrect(ctx, 260, top, 560, 36, 14); fs(ctx, WOOD)
+def side_hi(ctx, cx, cy, pts, times, t, col, fade=1.0):
+    """Light up side i (pts[i] -> pts[i+1]) at times[i] and put a number badge beside it."""
+    n = len(pts)
+    gx = sum(p[0] for p in pts) / n; gy = sum(p[1] for p in pts) / n
+    for i, ti in enumerate(times):
+        k = kfrom(t, ti, 0.4) * fade
+        if k <= 0: continue
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.new_path(); ctx.move_to(cx + x1, cy + y1); ctx.line_to(cx + x2, cy + y2)
+        ctx.set_source_rgba(1, 1, 1, 0.85 * k); ctx.set_line_width(24); ctx.stroke()
+        ctx.new_path(); ctx.move_to(cx + x1, cy + y1); ctx.line_to(cx + x2, cy + y2)
+        ctx.set_source_rgba(*hexc("#FFE066", k)); ctx.set_line_width(12); ctx.stroke()
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        nx, ny = mx - gx, my - gy; ln = math.hypot(nx, ny) or 1
+        badge(ctx, cx + mx + nx / ln * 66, cy + my + ny / ln * 66, i + 1, col, k)
 
-def card(kind, word, tcol):
+def corner_hi(ctx, cx, cy, pts, times, t, T, col):
+    n = len(pts); gx = sum(p[0] for p in pts) / n; gy = sum(p[1] for p in pts) / n
+    for i, ti in enumerate(times):
+        k = kfrom(t, ti, 0.4)
+        if k <= 0: continue
+        x, y = pts[i]
+        star(ctx, cx + x, cy + y, 30 * (0.6 + 0.4 * k) * (1 + 0.06 * math.sin(T * 4 + i)), T * 0.5 + i)
+        fs(ctx, "#FFE066", "#C98A00", 4)
+        nx, ny = x - gx, y - gy; ln = math.hypot(nx, ny) or 1
+        badge(ctx, cx + x + nx / ln * 62, cy + y + ny / ln * 62, i + 1, col, k)
+
+# ---------------- props (drawn around the origin) ----------------
+def cookie(ctx):
+    ctx.new_path(); ctx.arc(0, 0, 80, 0, 2 * pi); fs(ctx, "#E2B072")
+    for x, y in ((-30, -28), (25, -35), (-40, 20), (10, 8), (38, 30), (-8, 45), (48, -5)):
+        ellipse(ctx, x, y, 9, 7, x * 0.02); ctx.set_source_rgba(*hexc("#6B4A3A")); ctx.fill()
+    shine(ctx, -30, -45, 12, 18)
+
+def clock(ctx):
+    ctx.new_path(); ctx.arc(0, 0, 82, 0, 2 * pi); fs(ctx, CIR, lw=6)
+    ctx.new_path(); ctx.arc(0, 0, 64, 0, 2 * pi); ctx.set_source_rgba(1, 1, 1, 1); ctx.fill()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_source_rgba(*hexc("#4A3B35")); ctx.set_line_width(5)
+    for i in range(12):
+        a = i * pi / 6
+        ctx.new_path(); ctx.move_to(52 * math.cos(a), 52 * math.sin(a)); ctx.line_to(58 * math.cos(a), 58 * math.sin(a)); ctx.stroke()
+    ctx.set_line_width(7)
+    ctx.new_path(); ctx.move_to(0, 0); ctx.line_to(0, -40); ctx.stroke()
+    ctx.new_path(); ctx.move_to(0, 0); ctx.line_to(28, 10); ctx.stroke()
+    ctx.new_path(); ctx.arc(0, 0, 7, 0, 2 * pi); ctx.fill()
+
+def window(ctx):
+    rrect(ctx, -82, -82, 164, 164, 10); fs(ctx, SQU, lw=6)
+    rrect(ctx, -64, -64, 128, 128, 6); ctx.set_source_rgba(*hexc("#CFEFFF")); ctx.fill()
+    ctx.set_source_rgba(*hexc(SQU)); ctx.rectangle(-6, -64, 12, 128); ctx.fill(); ctx.rectangle(-64, -6, 128, 12); ctx.fill()
+    ellipse(ctx, -36, -36, 10, 18, 0.5); ctx.set_source_rgba(1, 1, 1, 0.7); ctx.fill()
+
+def present(ctx):
+    rrect(ctx, -78, -70, 156, 156, 10); fs(ctx, "#5DB8F0", lw=6)
+    ctx.set_source_rgba(*hexc("#F28CB1")); ctx.rectangle(-12, -70, 24, 156); ctx.fill(); ctx.rectangle(-78, -2, 156, 24); ctx.fill()
+    for sgn in (-1, 1):
+        ellipse(ctx, sgn * 30, -86, 30, 18, sgn * 0.35); fs(ctx, "#F28CB1", lw=4)
+    ctx.new_path(); ctx.arc(0, -80, 12, 0, 2 * pi); fs(ctx, "#E86F9D", lw=4)
+
+def toyblock(ctx):
+    block(ctx, 0, 80, 160, "#7BC67B", "A")
+
+def pizza(ctx):
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    poly(ctx, [(-78, -62), (78, -62), (0, 92)]); fs(ctx, "#FFD86B", lw=5)
+    rrect(ctx, -88, -84, 176, 34, 16); fs(ctx, "#D9954A", lw=5)
+    for x, y in ((-28, -25), (24, -18), (0, 28)):
+        ctx.new_path(); ctx.arc(x, y, 13, 0, 2 * pi); ctx.set_source_rgba(*hexc("#E8504A")); ctx.fill()
+
+def party_hat(ctx):
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    poly(ctx, [(-72, 80), (0, -88), (72, 80)]); fs(ctx, "#9B7BD9", lw=5)
+    for x, y, c in ((-20, 40, "#FFE066"), (22, 10, "#FFB3C6"), (0, -30, "#9FD8FF"), (35, 58, "#9FD8FF"), (-38, 66, "#FFB3C6")):
+        ctx.new_path(); ctx.arc(x, y, 9, 0, 2 * pi); ctx.set_source_rgba(*hexc(c)); ctx.fill()
+    ctx.new_path(); ctx.arc(0, -96, 18, 0, 2 * pi); fs(ctx, "#FFE066", lw=4)
+
+def sailboat(ctx):
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.new_path(); ctx.move_to(0, 40); ctx.line_to(0, -110); ctx.set_source_rgba(*hexc("#8A5A3A")); ctx.set_line_width(8); ctx.stroke()
+    poly(ctx, [(8, -105), (8, 30), (82, 30)]); fs(ctx, TRI, lw=5)
+    poly(ctx, [(-90, 44), (90, 44), (62, 86), (-62, 86)]); fs(ctx, "#E8504A", lw=5)
+
+def card(kind, col, word, tcol):
     def d(ctx):
         rrect(ctx, -125, -160, 250, 320, 36); ctx.set_source_rgba(1, 1, 1, 0.96); ctx.fill_preserve()
-        ctx.set_source_rgba(*hexc(SHAPE_COL[kind])); ctx.set_line_width(9); ctx.stroke()
-        ctx.save(); ctx.translate(0, -40); shape(ctx, kind, 62 if kind != "t" else 58); ctx.restore()
+        ctx.set_source_rgba(*hexc(col)); ctx.set_line_width(9); ctx.stroke()
+        ctx.save(); ctx.translate(0, -40); shape(kind, col, {"c": 72, "s": 64, "t": 74}[kind])(ctx); ctx.restore()
         text(ctx, word, 0, 105, 50, tcol)
     return d
 
-def bunny_wave(T):
-    return 1.2 + 0.3 * math.sin(T * 2 * pi * 0.8)
+def mountains(ctx, k, T):
+    if k <= 0: return
+    ctx.push_group()
+    for x, w, h, c in ((620, 240, 330, "#B9C6EC"), (860, 200, 260, "#C7D2F2"), (380, 180, 220, "#C7D2F2")):
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        top = 1440 - h
+        poly(ctx, [(x - w, 1440), (x, top), (x + w, 1440)]); fs(ctx, c, "#8D9BC8", 4)
+        poly(ctx, [(x - w * 0.24, top + h * 0.24), (x, top), (x + w * 0.24, top + h * 0.24), (x + w * 0.08, top + h * 0.2), (x - w * 0.1, top + h * 0.26)])
+        ctx.set_source_rgba(1, 1, 1, 0.95); ctx.fill()
+    ctx.pop_group_to_source(); ctx.paint_with_alpha(k)
+
+def rug(ctx, col="#F6D7C3"):
+    ellipse(ctx, 540, 1490, 420, 55); ctx.set_source_rgba(*hexc(col, 0.9)); ctx.fill()
+    ellipse(ctx, 540, 1490, 380, 42); ctx.set_source_rgba(1, 1, 1, 0.35); ctx.set_line_width(5); ctx.stroke()
+
+def table(ctx):
+    for lx in (310, 750):
+        rrect(ctx, lx, 1270, 26, 230, 8); fs(ctx, "#A86F42")
+    rrect(ctx, 270, 1240, 540, 36, 14); fs(ctx, "#C98B55")
+
+# shape sorter box: front face with three holes
+BOX = dict(x=315, y=1150, w=450, h=300)
+HOLES = {"c": (405, 1260), "s": (540, 1260), "t": (675, 1265)}
+def sorter(ctx, t, hl):
+    x, y, w, h = BOX["x"], BOX["y"], BOX["w"], BOX["h"]
+    ctx.new_path(); ctx.move_to(x, y); ctx.line_to(x + 40, y - 50); ctx.line_to(x + w + 40, y - 50); ctx.line_to(x + w, y); ctx.close_path()
+    fs(ctx, "#E9B97A")
+    ctx.new_path(); ctx.move_to(x + w, y); ctx.line_to(x + w + 40, y - 50); ctx.line_to(x + w + 40, y + h - 50); ctx.line_to(x + w, y + h); ctx.close_path()
+    fs(ctx, "#C98B55")
+    rrect(ctx, x, y, w, h, 18); fs(ctx, "#DDA463")
+    for kind, (hx, hy) in HOLES.items():
+        col = {"c": CIR, "s": SQU, "t": TRI}[kind]
+        k = hl.get(kind, 0)
+        ctx.save(); ctx.translate(hx, hy)
+        if k > 0:
+            ctx.save(); ctx.scale(1.3, 1.3); ctx.push_group(); shape(kind, col, {"c": 46, "s": 40, "t": 48}[kind])(ctx)
+            ctx.pop_group_to_source(); ctx.paint_with_alpha(k); ctx.restore()
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        if kind == "c": ctx.new_path(); ctx.arc(0, 0, 46, 0, 2 * pi)
+        elif kind == "s": rrect(ctx, -40, -40, 80, 80, 6)
+        else: poly(ctx, tri_pts(48))
+        ctx.set_source_rgba(*hexc("#5A3A28", 0.85)); ctx.fill_preserve()
+        ctx.set_source_rgba(*hexc(col)); ctx.set_line_width(7); ctx.stroke()
+        ctx.restore()
+
+def house(ctx, t, T, ks):
+    """ks: (wall, roof, window) appear progress; pieces drop gently from above."""
+    kw, kr, kc = ks
+    def drop(k):
+        return -260 * (1 - ease_out(k)) if k < 1 else 0
+    if kw > 0:
+        ctx.save(); ctx.translate(540, 1300 + drop(kw)); ctx.push_group()
+        rrect(ctx, -160, -160, 320, 320, 12); fs(ctx, SQU, lw=6)
+        rrect(ctx, 50, 30, 70, 130, 12); fs(ctx, "#C98B55", lw=4)
+        ctx.new_path(); ctx.arc(66, 100, 6, 0, 2 * pi); ctx.set_source_rgba(*hexc("#FFE066")); ctx.fill()
+        ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, kw * 2)); ctx.restore()
+    if kr > 0:
+        ctx.save(); ctx.translate(540, 1050 + drop(kr)); ctx.push_group()
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        poly(ctx, [(-205, 95), (0, -125), (205, 95)]); fs(ctx, TRI, lw=6)
+        ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, kr * 2)); ctx.restore()
+    if kc > 0:
+        ctx.save(); ctx.translate(460, 1250 + drop(kc)); ctx.push_group()
+        ctx.new_path(); ctx.arc(0, 0, 52, 0, 2 * pi); fs(ctx, CIR, lw=5)
+        ctx.new_path(); ctx.arc(0, 0, 38, 0, 2 * pi); ctx.set_source_rgba(*hexc("#FFF3C4")); ctx.fill()
+        ctx.set_source_rgba(*hexc(CIR)); ctx.rectangle(-4, -38, 8, 76); ctx.fill(); ctx.rectangle(-38, -4, 76, 8); ctx.fill()
+        ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, kc * 2)); ctx.restore()
+
+def title2(ctx, t, a_label, a_col, b_label, b_col, t_switch):
+    """First banner, then a soft switch to the second banner at t_switch."""
+    if t < t_switch:
+        ctx.push_group(); title(ctx, a_label, t, a_col); ctx.pop_group_to_source()
+        ctx.paint_with_alpha(1 - ramp(t, t_switch - 0.4, t_switch))
+    else:
+        title(ctx, b_label, t - t_switch + 0.1, b_col)
 
 # ---------------- scenes ----------------
+ROW = [("s", 300), ("c", 540), ("t", 780)]   # three-shape row for "point to the circle"
+ROW_Y = 820
+
 def draw_scene(ctx, sc, t):
-    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     T = sc["start"] + t
     background(ctx, T)
-    s = sc["scene"]; L = sc["lines"]; D = sc["dur"]
+    s = sc["scene"]; L = sc["lines"]
+    D = sc["dur"]
     if s == 1:
         title(ctx, "Shapes with Matt", t, TEAL)
         mk = marks(sc, 1)
-        for i, (kind, x) in enumerate((("c", 260), ("s", 540), ("t", 820))):
-            pop(ctx, x, 770 + math.sin(T * 1.4 + i) * 8, kfrom(t, mk[i + 1] - 0.1, 0.5), 1.0,
-                lambda c, kind=kind: shape(c, kind, 88 if kind != "t" else 82))
-        matt_wave(ctx, sc, t, T, 470, 1.0, 1.0, L[1]["start"] + 1.5)
-        bk = kfrom(t, L[2]["start"] - 0.2, 0.6)
-        if bk > 0:
-            bunny(ctx, 860, GROUND, 0.78, T, wave=bunny_wave(T) if t > L[2]["start"] + 0.3 else None)
-
-    elif s in (2, 3):
-        title(ctx, "Circle", t, ORG_T)
-        TOP = 1040
-        table(ctx, TOP)
-        R = 140
-        if s == 2:
-            ck = kfrom(t, L[0]["start"] + 0.2, 0.6)
-            m1 = marks(sc, 0)[1]
-            trace = ramp(t, m1, m1 + 2.2)
-            rp = ramp(t, L[1]["start"] + 1.0, L[1]["start"] + L[1]["dur"] + 0.6)
-            dx = 120 * math.sin(2 * pi * rp)
-            q0 = L[2]["start"]
-            mv = ease(ramp(t, q0 - 0.2, q0 + 0.8))
-            cx = 540 + dx - 150 * mv; scl = 1 - 0.25 * mv
-            sq_k = kfrom(t, q0 + 0.3, 0.6); sq_a = 1
-            wait = (marks(sc, 2)[1] + 1.2, D + 1)
-            ps = pulse(t, *wait)
-            hm = 0
-        else:
-            ck = 1; trace = 0; dx = 0
-            mv = ease(ramp(t, L[1]["start"], L[1]["start"] + 1.0))
-            cx = 390 + 150 * mv; scl = 0.75 + 0.1 * mv
-            sq_k = 1; sq_a = 1 - ramp(t, L[1]["start"] - 0.4, L[1]["start"] + 0.2)
-            wait = (-1, marks(sc, 0)[1])
-            ps = pulse(t, 0, wait[1]) if t < wait[1] else 1.0
-            hm = hop_at(t, L[1]["start"] + 0.2, 20, L[1]["dur"])
-        cr = R * scl
-        cy = TOP - cr
-        glow(ctx, cx, cy, cr * 1.05, ORG, t, *wait)
-        if ck > 0:
-            g = (0.55 + 0.45 * ease_out(ck)) * ps
-            ctx.save(); ctx.translate(cx, cy); ctx.scale(g, g)
-            ctx.push_group(); shape(ctx, "c", cr)
-            ctx.save(); ctx.rotate(dx / R); star(ctx, 0, -cr * 0.55, cr * 0.2); fs(ctx, GOLD, lw=4); ctx.restore()
-            if 0 < trace:
-                ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.new_path()
-                ctx.arc(0, 0, cr, -pi / 2, -pi / 2 + 2 * pi * trace)
-                ctx.set_source_rgba(*hexc(GOLD, 1 - ramp(t, m1 + 2.6, m1 + 3.2))); ctx.set_line_width(18); ctx.stroke()
-            ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, ck * 1.6)); ctx.restore()
-            if 0 < trace < 1:
-                a = -pi / 2 + 2 * pi * trace
-                star(ctx, cx + cr * math.cos(a), cy + cr * math.sin(a), 24, T); fs(ctx, "#FFFFFF", GOLD, 4)
-        pop(ctx, 700, TOP - 100, sq_k, 1.0, lambda c: shape(c, "s", 100), sq_a)
-        if s == 3:
-            sparkles(ctx, T, sc["start"] + marks(sc, 0)[1] + 0.1, cx, cy, 170)
-            mk = marks(sc, 2)
-            pop(ctx, 330, TOP - 55, kfrom(t, mk[0]), 1.0, ball_d(0.15 * math.sin(T * 1.2)))
-            pop(ctx, 740, TOP - 58, kfrom(t, mk[1]), 1.0, cookie)
-        point = ramp(t, wait[0] - 0.8, wait[0] - 0.3) * (1 - ramp(t, D - 0.6, D)) if s == 2 else 0
-        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 1.2 * point, mouth=mouth_at(sc, t), hop=hm)
-        bunny(ctx, 885, GROUND, 0.78, T, hop=hm * 0.8, wave=(1.3 if hm > 0 else None))
-
-    elif s in (4, 5):
-        title(ctx, "Square", t, BLU)
-        R = 135; cx, cy = 540, 830
-        ek = edges("s", R)
-        if s == 4:
-            sk = kfrom(t, L[0]["start"] + 0.3, 0.6)
-            mk = marks(sc, 1)
-            side_k = [ramp(t, mk[i + 1] - 0.05, mk[i + 1] + 0.55) for i in range(4)]
-            side_a = 1 - ramp(t, L[2]["start"], L[2]["start"] + 0.5)
-            dots_k = kfrom(t, L[2]["start"] + 0.4, 0.5)
-            wait = (marks(sc, 2)[1] + 1.0, D + 1)
-            num_k = [0] * 4; num_a = 0; mv = 0
-        else:
-            sk = 1; side_k = [0] * 4; side_a = 0; dots_k = 1
-            wait = (-1, marks(sc, 0)[1])
-            mk = marks(sc, 0)
-            num_k = [kfrom(t, mk[i + 1] - 0.05) for i in range(4)]
-            num_a = 1 - ramp(t, L[2]["start"] - 0.3, L[2]["start"] + 0.3)
-            mv = 0
-        ps = pulse(t, *wait) if s == 4 else (pulse(t, 0, wait[1]) if t < wait[1] else 1.0)
-        glow(ctx, cx, cy, R * 1.3, BLU, t, *wait)
-        pop(ctx, cx, cy + math.sin(T * 1.2) * 5, sk, 1.0, lambda c: shape(c, "s", R))
-        ctx.save(); ctx.translate(cx, cy + math.sin(T * 1.2) * 5)
-        for i, (p0, p1) in enumerate(ek):
-            side_line(ctx, p0, p1, side_k[i], side_a)
-        for i, (p0, p1) in enumerate(ek):
-            mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-            bx, by = outward("s", R, mx, my, 72)
-            badge(ctx, bx, by, str(i + 1), kfrom(t, marks(sc, 1)[i + 1] if s == 4 else 1e9), BLU, side_a)
-        for i, (px, py) in enumerate(sq_pts(R)):
-            dr = 22 * ps * (1 + 0.35 * num_k[i] * (1 - ramp(t, (mk[i + 1] if s == 5 else 0) + 0.3, (mk[i + 1] if s == 5 else 0) + 0.8)))
-            if dots_k > 0:
-                ctx.new_path(); ctx.arc(px, py, dr * ease_out(dots_k), 0, 2 * pi); fs(ctx, GOLD, "#C98A00", 4)
-            bx, by = outward("s", R, px, py, 78)
-            badge(ctx, bx, by, str(i + 1), num_k[i], BLU, num_a)
-        ctx.restore()
-        hm = 0; hb = 0; point = 0
-        if s == 4:
-            point = ramp(t, marks(sc, 2)[1] - 0.2, marks(sc, 2)[1] + 0.3) * (1 - ramp(t, D - 0.6, D))
-        else:
-            sparkles(ctx, T, sc["start"] + L[1]["start"] + 0.2, cx, cy, 200)
-            mk2 = marks(sc, 2)
-            pop(ctx, 410, 1160, kfrom(t, mk2[0]), 1.0, window)
-            pop(ctx, 680, 1170, kfrom(t, mk2[1]), 1.0, gift)
-            hb = hop_at(t, mk2[1] + 0.3, 16, 1.4)
-            point = ramp(t, mk[1] - 0.3, mk[1]) * (1 - ramp(t, L[1]["start"], L[1]["start"] + 0.5))
-        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 1.2 * point, mouth=mouth_at(sc, t), hop=hm)
-        bunny(ctx, 885, GROUND, 0.78, T, hop=hb, wave=(1.3 if hb > 0 else None))
-
-    elif s in (6, 7):
-        title(ctx, "Triangle", t, GRN_T)
-        R = 140; cx, cy = 540, 850
-        ek = edges("t", R)
-        if s == 6:
-            tk = kfrom(t, L[0]["start"] + 0.3, 0.6)
-            mk = marks(sc, 1)
-            side_k = [ramp(t, mk[i + 1] - 0.05, mk[i + 1] + 0.55) for i in range(3)]
-            side_a = 1 - ramp(t, L[2]["start"] + 0.2, L[2]["start"] + 0.8)
-            wait = (marks(sc, 2)[1] + 1.2, D + 1)
-            hm = 0
-        else:
-            tk = 1; side_k = [0] * 3; side_a = 0; mk = [0] * 4
-            wait = (-1, marks(sc, 0)[1])
-            hm = hop_at(t, marks(sc, 0)[1], 20, 1.5) + hop_at(t, L[3]["start"] + 0.1, 20, L[3]["dur"])
-        ps = pulse(t, *wait) if s == 6 else (pulse(t, 0, wait[1]) if t < wait[1] else 1.0)
-        glow(ctx, cx, cy + 20, R * 1.25, GRN, t, *wait)
-        yb = math.sin(T * 1.2) * 5
-        if tk > 0:
-            ctx.save(); ctx.translate(cx, cy + yb); ctx.scale(ps, ps)
-            pop(ctx, 0, 0, tk, 1.0, lambda c: shape(c, "t", R))
-            for i, (p0, p1) in enumerate(ek):
-                side_line(ctx, p0, p1, side_k[i], side_a)
-                mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-                bx, by = outward("t", R, mx, my, 70)
-                badge(ctx, bx, by, str(i + 1), kfrom(t, mk[i + 1]) if s == 6 else 0, GRN_T, side_a)
-            ctx.restore()
-        if s == 7:
-            sparkles(ctx, T, sc["start"] + marks(sc, 0)[1] + 0.1, cx, cy, 180)
-            mk2 = marks(sc, 2)
-            pop(ctx, 410, 1175, kfrom(t, mk2[0]), 1.0, pizza)
-            pop(ctx, 680, 1170 + math.sin(T * 1.6) * 4, kfrom(t, mk2[1]), 1.0, party_hat)
-        up = 0
-        if s == 7:
-            up = ramp(t, marks(sc, 0)[1] - 0.1, marks(sc, 0)[1] + 0.3) * (1 - ramp(t, L[1]["start"] + 0.5, L[1]["start"] + 1.0))
-            up = max(up, ramp(t, L[3]["start"], L[3]["start"] + 0.4))
-        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 2.2 * up, mouth=mouth_at(sc, t), hop=hm)
-        bunny(ctx, 885, GROUND, 0.78, T, hop=hm * 0.8, wave=(1.3 if hm > 0 else None))
-
-    elif s in (8, 9):
-        title(ctx, "Shape Match", t, TEAL)
-        HY = 1245
-        hx = {"c": 385, "s": 540, "t": 695}
-        bk = kfrom(t, L[0]["start"] + 0.2, 0.6) if s == 8 else 1
+        for i, (kind, x) in enumerate((("c", 260), ("s", 540), ("t", 800))):
+            pop(ctx, x, 770 + math.sin(T * 1.4 + i) * 8, kfrom(t, mk[i + 1] - 0.1, 0.5), 1.0, shape(kind))
+        matt_wave(ctx, sc, t, T, 450, 1.0, 1.0, L[1]["start"] + 1.5)
+        bk = kfrom(t, L[1]["start"] + 1.0, 0.8)
         if bk > 0:
             ctx.push_group()
-            for lx in (330, 724):
-                rrect(ctx, lx, 1300, 26, GROUND - 1300, 8); fs(ctx, WOOD_D)
-            rrect(ctx, 280, 1170, 520, 150, 28); fs(ctx, WOOD)
-            ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, bk * 1.6))
-        if s == 8:
+            bunny(ctx, 850, GROUND, 0.78, T, wave=(1.2 + 0.3 * math.sin(T * 2 * pi * 0.8)) if t > lend(sc, 1) else None)
+            ctx.pop_group_to_source(); ctx.paint_with_alpha(bk)
+    elif s == 2:
+        title(ctx, "Circle", t, CIR)
+        cx, cy, r = 560, 880, 170
+        t0 = L[0]["start"] + 0.4
+        kt = ramp(t, t0, t0 + 2.4)
+        fill = ramp(t, t0 + 2.3, t0 + 2.9)
+        if kt > 0:
+            ctx.save(); ctx.translate(cx, cy); ctx.push_group(); circ(CIR, r)(ctx); ctx.pop_group_to_source()
+            ctx.paint_with_alpha(fill); ctx.restore()
+            ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+            ctx.new_path(); ctx.arc(cx, cy, r, -pi / 2, -pi / 2 + 2 * pi * kt)
+            ctx.set_source_rgba(*hexc(CIR)); ctx.set_line_width(16); ctx.stroke()
+            if kt < 1:
+                a = -pi / 2 + 2 * pi * kt
+                star(ctx, cx + r * math.cos(a), cy + r * math.sin(a), 24, T); fs(ctx, "#FFE066", "#C98A00", 3)
+        # drawing in the air: a sparkle travels round and round
+        a0 = L[1]["start"] + 0.2; a1 = lend(sc, 1) + 0.6
+        air = ramp(t, a0, a0 + 0.5) * (1 - ramp(t, a1, a1 + 0.5))
+        if air > 0:
+            for j in range(10):
+                tt = t - j * 0.07
+                a = -pi / 2 + 2 * pi * 0.42 * max(0, tt - a0)
+                ctx.new_path(); star(ctx, cx + (r + 70) * math.cos(a), cy + (r + 70) * math.sin(a), 22 - j * 1.6, T + j)
+                ctx.set_source_rgba(*hexc(("#FFD45A", "#FFB3C6", "#9FD8FF")[j % 3], air * (1 - j / 10))); ctx.fill()
+        swing = air * (0.5 * math.sin(2 * pi * 0.42 * (t - a0)))
+        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + air * 1.9 + swing, mouth=mouth_at(sc, t), look=0.4 * air)
+        bunny(ctx, 880, GROUND, 0.78, T, wave=(1.4 + swing * 0.8) if air > 0.2 else None)
+    elif s == 3:
+        title(ctx, "Circle", t, CIR)
+        mk = marks(sc, 0)
+        out = 1 - ramp(t, L[1]["start"] - 0.4, L[1]["start"] + 0.1)
+        for i, (draw, x) in enumerate(((lambda c: (c.new_path(), ball(c, 0, 0, 80, pi * 0.5 + 0.15 * math.sin(T * 1.2))), 270),
+                                       (cookie, 540), (clock, 805))):
+            pop(ctx, x, 820 + math.sin(T * 1.3 + i) * 6, kfrom(t, mk[i] + 0.15, 0.5), 1.0, draw, alpha=out)
+        rk = kfrom(t, L[1]["start"] + 0.1, 0.6)
+        q = marks(sc, 1)[1]
+        wait = (q + 1.4, D + 1)
+        for kind, x in ROW:
+            if kind == "c":
+                glow(ctx, x, ROW_Y, 105, CIR, t, *wait)
+                ps = pulse(t, *wait)
+            else:
+                ps = 1
+            pop(ctx, x, ROW_Y, rk, ps, shape(kind))
+        mp = ramp(t, q, q + 0.5)
+        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 1.3 * mp, mouth=mouth_at(sc, t))
+        bunny(ctx, 880, GROUND, 0.78, T)
+    elif s == 4:
+        title2(ctx, t, "Circle", CIR, "Square", SQU, L[1]["start"])
+        sw = ramp(t, L[1]["start"] - 0.3, L[1]["start"] + 0.9)
+        big = (540, 900)
+        for kind, x in ROW:
+            if kind == "s":
+                xx = x + (big[0] - x) * sw; yy = ROW_Y + (big[1] - ROW_Y) * sw
+                a = 80 + 80 * sw
+                ctx.save(); ctx.translate(xx, yy); sq(SQU, a)(ctx); ctx.restore()
+            else:
+                al = 1 - ramp(t, L[1]["start"] - 0.4, L[1]["start"] + 0.2)
+                ps = pulse(t, 0, L[0]["start"] + 0.2) if kind == "c" else 1
+                pop(ctx, x, ROW_Y, 1, ps, shape(kind), alpha=al)
+        sparkles(ctx, T, sc["start"] + L[0]["start"] + 0.2, 540, ROW_Y, 140)
+        mk = marks(sc, 1)
+        side_hi(ctx, big[0], big[1], square_pts(160), mk[1:], t, SQU)
+        hb = hop_at(t, L[0]["start"] + 0.2, 16, 1.4)
+        matt(ctx, 185, GROUND, 0.85, T, mouth=mouth_at(sc, t), hop=hb)
+        bunny(ctx, 880, GROUND, 0.78, T, hop=hb, wave=(1.3 if hb > 0 else None))
+    elif s == 5:
+        title(ctx, "Square", t, SQU)
+        rug(ctx, "#D6E6F7")
+        mk = marks(sc, 0)
+        out = 1 - ramp(t, L[2]["start"] - 0.4, L[2]["start"] + 0.1)
+        for i, (draw, x) in enumerate(((window, 300), (present, 540), (toyblock, 780))):
+            pop(ctx, x, 830 + math.sin(T * 1.3 + i) * 6, kfrom(t, mk[i] + 0.15, 0.5), 1.0, draw, alpha=out)
+        sk = kfrom(t, L[2]["start"] + 0.1, 0.6)
+        wait = (lend(sc, 2) + 0.3, D + 1)
+        glow(ctx, 540, 900, 200, SQU, t, *wait)
+        pop(ctx, 540, 900, sk, pulse(t, *wait), sq(SQU, 160))
+        hm = hop_at(t, L[1]["start"] + 0.1, 16, L[1]["dur"])
+        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 1.3 * ramp(t, L[2]["start"], L[2]["start"] + 0.5),
+             mouth=mouth_at(sc, t), hop=hm)
+        bunny(ctx, 880, GROUND, 0.78, T)
+    elif s == 6:
+        title2(ctx, t, "Square", SQU, "Triangle", TRI_T, L[2]["start"])
+        big = (540, 900)
+        out = 1 - ramp(t, L[2]["start"] - 0.4, L[2]["start"] + 0.2)
+        if out > 0:
+            ctx.push_group()
+            ctx.save(); ctx.translate(*big); sq(SQU, 160)(ctx); ctx.restore()
+            side_hi(ctx, big[0], big[1], square_pts(160), marks(sc, 0), t, SQU)
+            ctx.pop_group_to_source(); ctx.paint_with_alpha(out)
+        sparkles(ctx, T, sc["start"] + L[1]["start"] + 0.1, 540, 900, 200)
+        tk = kfrom(t, L[2]["start"] + 0.1, 0.7)
+        pop(ctx, big[0], big[1] + 20, tk, 1.0, tri(TRI, 180))
+        side_hi(ctx, big[0], big[1] + 20, tri_pts(180), marks(sc, 2)[1:], t, TRI_T)
+        count = ramp(t, L[0]["start"], L[0]["start"] + 0.4) * (1 - ramp(t, lend(sc, 0), lend(sc, 0) + 0.4))
+        hb = hop_at(t, L[1]["start"] + 0.1, 16, 1.6)
+        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 1.4 * count + 0.15 * count * math.sin(T * 5), mouth=mouth_at(sc, t), hop=hb)
+        bunny(ctx, 880, GROUND, 0.78, T, hop=hb, wave=(1.3 if hb > 0 else None))
+    elif s == 7:
+        title(ctx, "Triangle", t, TRI_T)
+        big = (575, 900)
+        out = 1 - ramp(t, L[1]["start"] - 0.5, L[1]["start"])
+        back = kfrom(t, L[2]["start"] + 0.1, 0.6)
+        wait = (lend(sc, 2) + 0.3, D + 1)
+        if out > 0:
+            ctx.push_group()
+            ctx.save(); ctx.translate(*big); tri(TRI, 160)(ctx); ctx.restore()
+            corner_hi(ctx, big[0], big[1], tri_pts(160), marks(sc, 0)[1:], t, T, TRI_T)
+            ctx.pop_group_to_source(); ctx.paint_with_alpha(out)
+        mk = marks(sc, 1)
+        out2 = 1 - ramp(t, L[2]["start"] - 0.4, L[2]["start"] + 0.1)
+        for i, (draw, x) in enumerate(((pizza, 290), (party_hat, 540), (sailboat, 790))):
+            pop(ctx, x, 860 + math.sin(T * 1.3 + i) * 6, kfrom(t, mk[i] + 0.15, 0.5), 1.0, draw, alpha=out2)
+        glow(ctx, big[0], big[1], 190, TRI, t, *wait)
+        pop(ctx, big[0], big[1], back, pulse(t, *wait), tri(TRI, 170))
+        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 1.3 * ramp(t, L[2]["start"], L[2]["start"] + 0.5), mouth=mouth_at(sc, t))
+        bunny(ctx, 905, GROUND, 0.76, T)
+    elif s == 8:
+        title(ctx, "Triangle", t, TRI_T)
+        mountains(ctx, ramp(t, L[1]["start"] + 0.5, L[1]["start"] + 1.5), T)
+        big = (540, 900)
+        ctx.save(); ctx.translate(*big); s2 = pulse(t, 0, L[0]["start"] + 0.3); ctx.scale(s2, s2); tri(TRI, 170)(ctx); ctx.restore()
+        sparkles(ctx, T, sc["start"] + L[0]["start"] + 0.3, big[0], big[1], 190)
+        if t > L[2]["start"]:
+            side_hi(ctx, big[0], big[1], tri_pts(170), [L[2]["start"] + 0.2, L[2]["start"] + 0.45, L[2]["start"] + 0.7], t, TRI_T)
+        hm = hop_at(t, L[0]["start"], 20, 1.4)
+        matt(ctx, 185, GROUND, 0.85, T, right=0.25 + 2.2 * ramp(t, L[0]["start"], L[0]["start"] + 0.3) * (1 - ramp(t, L[1]["start"] + 0.5, L[1]["start"] + 1)),
+             mouth=mouth_at(sc, t), hop=hm)
+        bunny(ctx, 880, GROUND, 0.78, T, hop=hm * 0.9, wave=(1.3 if hm > 0 else None))
+        floating_hearts(ctx, T, sc["start"] + L[1]["start"], 540, 1120, n=5)
+    elif s in (9, 10):
+        title(ctx, "Shape Game", t, TEAL)
+        rug(ctx)
+        if s == 9:
             mk = marks(sc, 0)
-            hk = {"c": kfrom(t, mk[1]), "s": kfrom(t, mk[2]), "t": kfrom(t, mk[3])}
+            hl = {k: kfrom(t, mk[i + 1]) * (1 - ramp(t, mk[i + 1] + 1.2, mk[i + 1] + 1.8)) for i, k in enumerate("cst")}
+            pk = kfrom(t, L[0]["start"] + 0.4, 0.6)
+            times = {"c": marks(sc, 1)[1], "s": 1e9, "t": 1e9}
+            qs = {"c": (L[1]["start"], marks(sc, 1)[1])}
         else:
-            hk = {"c": 1, "s": 1, "t": 1}
-        for kind in ("c", "s", "t"):
-            pop(ctx, hx[kind], HY, hk[kind], 1.0, lambda c, kind=kind: (shape_path(c, kind, 50 if kind != "t" else 44),
-                c.set_source_rgba(*hexc("#6B4A3A")), c.fill_preserve(), c.set_source_rgba(*hexc(SHAPE_COL[kind])), c.set_line_width(7), c.stroke()))
-        items_k = kfrom(t, L[0]["start"] + 0.4, 0.6) if s == 8 else 1
-        def move(t0, sx, sy, ex, ey):
-            p = ease(ramp(t, t0, t0 + 1.1))
-            return sx + (ex - sx) * p, sy + (ey - sy) * p - 120 * math.sin(p * pi), p
-        if s == 8:
-            a_t = marks(sc, 1)[1]; b_t = c_t = 1e9
-            a_q = (L[1]["start"], a_t); b_q = c_q = (-1, -1)
-        else:
-            a_t = -10; b_t = marks(sc, 0)[1]; c_t = marks(sc, 1)[1]
-            a_q = (-1, -1); b_q = (L[0]["start"], b_t); c_q = (L[1]["start"], c_t)
-        def item(x, y, p, q, draw, s0, s1):
-            if items_k <= 0: return
+            hl = {}; pk = 1
+            times = {"c": -10, "s": marks(sc, 0)[1], "t": marks(sc, 1)[1]}
+            qs = {"s": (L[0]["start"], marks(sc, 0)[1]), "t": (L[1]["start"], marks(sc, 1)[1])}
+        sorter(ctx, t, hl)
+        start = {"t": (310, 860), "c": (770, 850), "s": (540, 880)}
+        size = {"c": 46, "s": 40, "t": 48}
+        for kind in "tcs":
+            t0 = times[kind]
+            p = ease(ramp(t, t0, t0 + 1.0))
+            sx, sy = start[kind]; ex, ey = HOLES[kind]
+            x = sx + (ex - sx) * p; y = sy + (ey - sy) * p - 110 * math.sin(p * pi)
+            sink = ramp(t, t0 + 0.9, t0 + 1.4)
+            if sink >= 1: continue
+            q = qs.get(kind, (-1, -1))
+            glow(ctx, x, y, 80, "#FFFFFF", t, *q)
             ps = pulse(t, *q) if q[0] >= 0 else 1
-            glow(ctx, x, y, 85, "#FFFFFF", t, *q)
-            sz = (s0 + (s1 - s0) * p) * ps * (0.55 + 0.45 * ease_out(items_k))
-            ctx.save(); ctx.translate(x, y + math.sin(T * 1.6 + x) * 4 * (1 - p)); ctx.scale(sz, sz)
-            ctx.push_group(); draw(ctx); ctx.pop_group_to_source(); ctx.paint_with_alpha(min(1, items_k * 1.6)); ctx.restore()
-        ax, ay, ap = move(a_t, 700, 860, hx["c"], HY)
-        gx, gy, gp = move(b_t, 380, 870, hx["s"], HY + 4)
-        zx, zy, zp = move(c_t, 540, 880, hx["t"], HY + 2)
-        its = [(ax, ay, ap, a_q, ball_d(0.15 * math.sin(T)), 1.0, 0.78),
-               (gx, gy, gp, b_q, gift, 1.0, 0.68),
-               (zx, zy, zp, c_q, pizza, 1.1, 0.72)]
-        for it in sorted(its, key=lambda it: 0 < it[2] < 1):   # the moving item is drawn on top
-            item(*it)
-        for tt, kind in ((a_t, "c"), (b_t, "s"), (c_t, "t")):
-            sparkles(ctx, T, sc["start"] + tt + 1.1, hx[kind], HY - 20, 90, n=5, life=1.8)
-        hm = hop_at(t, L[2]["start"] + 0.2, 20, L[2]["dur"]) if s == 9 else 0
-        matt(ctx, 150, GROUND, 0.75, T, right=0.25 + (2.2 * ramp(t, L[2]["start"], L[2]["start"] + 0.4) if s == 9 else 0),
+            bob = math.sin(T * 1.6 + sx) * 5 * (1 - p)
+            sc2 = ps * (1.9 - 0.75 * p)
+            ctx.save(); ctx.translate(x, y + bob); ctx.scale(sc2, sc2)
+            ctx.push_group(); shape(kind, None, size[kind])(ctx); ctx.pop_group_to_source()
+            ctx.paint_with_alpha(min(1, pk * 1.6) * (1 - sink)); ctx.restore()
+            sparkles(ctx, T, sc["start"] + t0 + 1.0, ex, ey, 80, n=5, life=1.8)
+        hm = hop_at(t, L[2]["start"] + 0.1, 20, L[2]["dur"]) if s == 10 else 0
+        matt(ctx, 150, GROUND, 0.75, T, right=0.25 + (2.2 * ramp(t, L[2]["start"], L[2]["start"] + 0.4) if s == 10 else 0),
              mouth=mouth_at(sc, t), hop=hm)
         bunny(ctx, 905, GROUND, 0.7, T, hop=hm * 0.9, wave=(1.3 if hm > 0 else None))
-        if s == 9:
-            floating_hearts(ctx, T, sc["start"] + L[2]["start"] + 0.5, 540, 1000, n=5)
-
-    elif s == 10:
-        title(ctx, "Shape House", t, "#F08A3C")
-        mk = marks(sc, 1)
-        def drop(k, x, y, draw):
-            if k <= 0: return
-            yy = y - (1 - ease_out(k)) * 300
-            ctx.save(); ctx.translate(x, yy); ctx.push_group(); draw(ctx); ctx.pop_group_to_source()
-            ctx.paint_with_alpha(min(1, k * 1.8)); ctx.restore()
-        # little flowers beside the house
-        for i, x in enumerate((372, 708)):
-            k = ramp(t, L[2]["start"] - 0.4, L[2]["start"] + 0.6)
-            if k > 0:
-                for j in range(5):
-                    a = j * 2 * pi / 5
-                    ctx.new_path(); ctx.arc(x + 16 * math.cos(a) * k, 1470 + 16 * math.sin(a) * k, 12 * k, 0, 2 * pi)
-                    ctx.set_source_rgba(*hexc(("#FFB3C6", "#9FD8FF")[i])); ctx.fill()
-                ctx.new_path(); ctx.arc(x, 1470, 10 * k, 0, 2 * pi); ctx.set_source_rgba(*hexc("#F7B733")); ctx.fill()
-        drop(ramp(t, mk[0] - 0.1, mk[0] + 0.8), 540, 1350, lambda c: shape(c, "s", 135, BLU))
-        drop(ramp(t, mk[1] - 0.1, mk[1] + 0.8), 540, 1215 - 0.8 * 150, lambda c: shape(c, "t", 150, "#E8504A"))
-        drop(ramp(t, mk[2] - 0.1, mk[2] + 0.8), 540, 1335, lambda c: (c.new_path(), c.arc(0, 0, 58, 0, 2 * pi), fs(c, "#FFF3A0", "#C98A00", 6),
-             c.set_source_rgba(*hexc("#C98A00", 0.6)), c.set_line_width(6), c.new_path(), c.move_to(-58, 0), c.line_to(58, 0), c.stroke(),
-             c.new_path(), c.move_to(0, -58), c.line_to(0, 58), c.stroke()))
-        sparkles(ctx, T, sc["start"] + L[2]["start"] + 0.1, 540, 1150, 220)
-        hm = hop_at(t, L[2]["start"] + 0.1, 18, L[2]["dur"] + 0.4)
-        matt(ctx, 170, GROUND, 0.82, T, right=0.25 + 2.2 * ramp(t, L[2]["start"], L[2]["start"] + 0.4), mouth=mouth_at(sc, t), hop=hm)
-        bunny(ctx, 905, GROUND, 0.72, T, hop=hm * 0.9, wave=(1.3 if hm > 0 else None))
-        floating_hearts(ctx, T, sc["start"] + L[2]["start"] + 0.6, 560, 880, n=5)
-
+        if s == 10:
+            floating_hearts(ctx, T, sc["start"] + L[2]["start"] + 0.3, 540, 1000, n=5)
     elif s == 11:
+        title(ctx, "Shape House", t, "#5CBF6A")
+        mk = marks(sc, 1)
+        ks = (kfrom(t, mk[0] + 0.1, 0.8), kfrom(t, mk[1] + 0.1, 0.8), kfrom(t, mk[2] + 0.1, 0.8))
+        # dotted outline hints where the house will be
+        hint = ramp(t, L[0]["start"] + 0.5, L[0]["start"] + 1.2) * (1 - ramp(t, mk[0], mk[0] + 0.5))
+        if hint > 0:
+            ctx.set_dash([18, 14]); ctx.set_line_width(6); ctx.set_source_rgba(1, 1, 1, 0.9 * hint)
+            rrect(ctx, 380, 1140, 320, 320, 12); ctx.stroke()
+            poly(ctx, [(335, 1145), (540, 925), (745, 1145)]); ctx.stroke(); ctx.set_dash([])
+        house(ctx, t, T, ks)
+        for i, (x, y) in enumerate(((540, 1300), (540, 1050), (460, 1250))):
+            sparkles(ctx, T, sc["start"] + mk[i] + 0.9, x, y, 110, n=5, life=1.8)
+        hm = hop_at(t, L[2]["start"] + 0.1, 18, L[2]["dur"] + 0.3)
+        matt(ctx, 170, GROUND, 0.8, T, right=0.25 + 2.2 * ramp(t, L[2]["start"], L[2]["start"] + 0.4), mouth=mouth_at(sc, t), hop=hm)
+        bunny(ctx, 905, GROUND, 0.72, T, hop=hm * 0.9, wave=(1.3 if hm > 0 else None))
+        floating_hearts(ctx, T, sc["start"] + L[2]["start"] + 0.3, 560, 900, n=5)
+    elif s == 12:
         title(ctx, "Let's Remember!", t, TEAL)
         mk = marks(sc, 0)
-        for i, (kind, word, tc, x) in enumerate((("c", "circle", ORG_T, 255), ("s", "square", BLU, 540), ("t", "triangle", GRN_T, 825))):
-            pop(ctx, x, 830 + math.sin(T * 1.3 + i) * 6, kfrom(t, mk[i + 1] - 0.1, 0.5), 0.95, card(kind, word, tc))
+        for i, (kind, col, word, tc, x) in enumerate((("c", CIR, "circle", CIR, 255), ("s", SQU, "square", SQU, 540), ("t", TRI, "triangle", TRI_T, 825))):
+            pop(ctx, x, 840 + math.sin(T * 1.3 + i) * 6, kfrom(t, mk[i + 1] - 0.1, 0.5), 0.95, card(kind, col, word, tc))
         hm = hop_at(t, L[2]["start"] + 0.1, 16, L[2]["dur"])
         matt(ctx, 380, GROUND, 0.8, T, right=0.25 + 2.2 * ramp(t, L[2]["start"], L[2]["start"] + 0.4), mouth=mouth_at(sc, t), hop=hm)
         bunny(ctx, 720, GROUND, 0.8, T, hop=hm * 0.9)
-
-    elif s == 12:
+    elif s == 13:
         title(ctx, "See You Next Time!", t, "#F08A3C")
         for i in range(12):
             p = ((T * 0.12 + i / 12) % 1)
             x = 80 + (i * 83) % 860 + math.sin(T + i) * 20
-            y = 640 + p * 640
-            a = 0.85 * math.sin(p * pi)
-            ctx.save(); ctx.translate(x, y); ctx.rotate(T * 0.5 + i)
-            shape_path(ctx, "cst"[i % 3], 16 + (i % 2) * 4)
-            ctx.set_source_rgba(*hexc((ORG, BLU, GRN)[i % 3], a)); ctx.fill(); ctx.restore()
+            y = 660 + p * 620
+            kind = "cst"[i % 3]
+            ctx.save(); ctx.translate(x, y); ctx.rotate(math.sin(T * 0.6 + i) * 0.3)
+            ctx.push_group(); shape(kind, None, {"c": 20, "s": 17, "t": 21}[kind])(ctx); ctx.pop_group_to_source()
+            ctx.paint_with_alpha(0.85 * math.sin(p * pi)); ctx.restore()
         matt_wave(ctx, sc, t, T, 430, 1.0, 0.2, 99)
-        bunny(ctx, 820, GROUND, 0.85, T, wave=1.2 + 0.3 * math.sin(T * 2 * pi * 0.9))
+        bunny(ctx, 800, GROUND, 0.85, T, wave=1.2 + 0.3 * math.sin(T * 2 * pi * 0.9))
     caption(ctx, sc, t)
